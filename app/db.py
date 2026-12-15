@@ -616,10 +616,12 @@ class Store:
                    ) e ORDER BY id""", (job_id, limit)).fetchall()
 
     def list_jobs(self, limit: int = 100, status: Optional[str] = None, *,
-                  task: Optional[str] = None, queue: Optional[str] = None) -> list[dict]:
-        """Newest first, optionally filtered by exact status, task and queue."""
+                  task: Optional[str] = None, queue: Optional[str] = None,
+                  schedule: Optional[str] = None) -> list[dict]:
+        """Newest first, optionally filtered by exact status, task, queue and schedule name."""
         where, args = [], []
-        for col, val in (("status", status), ("task", task), ("queue", queue)):
+        for col, val in (("status", status), ("task", task), ("queue", queue),
+                         ("schedule_name", schedule)):
             if val:
                 where.append(f"{col}=%s")
                 args.append(val)

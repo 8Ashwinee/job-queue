@@ -231,8 +231,10 @@ async def stats(_: Role = Read):
 async def list_jobs(limit: int = Query(100, ge=1, le=1000), status: Optional[JobStatus] = None,
                     task: Optional[str] = Query(None, max_length=200),
                     queue: Optional[str] = Query(None, max_length=100),
+                    schedule: Optional[str] = Query(None, max_length=200),
                     _: Role = Read):
-    return jsonable_encoder(_store.list_jobs(limit, status, task=task, queue=queue))
+    return jsonable_encoder(_store.list_jobs(limit, status, task=task, queue=queue,
+                                             schedule=schedule))
 
 
 # ── Recurring (cron) schedules ────────────────────────────────────────────

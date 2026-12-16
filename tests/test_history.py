@@ -154,6 +154,24 @@ def test_list_jobs_filters_by_task_and_queue(client, store, q):
         store.complete(j["id"], {})
 
 
+def test_list_jobs_filters_by_schedule(client, store, q):
+    s1, s2 = "filt-a-" + q, "filt-b-" + q
+    store.upsert_schedule(s1, "@daily", "echo", queue=q)
+    store.upsert_schedule(s2, "@daily", "echo", queue=q)
+    a = store.run_schedule_now(s1)
+    b = store.run_schedule_now(s2)
+    plain = store.enqueue("echo", {}, queue=q)
+    only = client.get("/api/jobs", params={"queue": q, "schedule": s1}).json()
+    assert [j["id"] for j in only] == [a["id"]]
+    only = client.get("/api/jobs", params={"queue": q, "schedule": s2}).json()
+    assert [j["id"] for j in only] == [b["id"]]
+    assert client.get("/api/jobs", params={"queue": q, "schedule": "nope-" + q}).json() == []
+    for name in (s1, s2):
+        store.delete_schedule(name)
+    for j in (a, b, plain):
+        store.complete(j["id"], {})
+
+
 def test_bad_workflow_id_is_422_not_500(client):
     assert client.get("/workflows/not-a-uuid").status_code == 422
     assert client.get("/workflows/00000000-0000-0000-0000-000000000000").status_code == 404
